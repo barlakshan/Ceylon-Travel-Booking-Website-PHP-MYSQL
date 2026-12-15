@@ -9,9 +9,6 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.1/css/all.min.css" integrity="sha512-MV7K8+y+gLIBoVD59lQIYicR65iaqukzvf/nwasF0nqhPay5w/9lJmVM2hMDcnK1OnMGCdVK+iQrJ7lzPJQd1w==" crossorigin="anonymous" referrerpolicy="no-referrer" />
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@8/swiper-bundle.min.css"/>
-    <script
-      src="https://code.jquery.com/jquery-3.2.1.slim.min.js" integrity="sha384-KJ3o2DKtIkvYIK3UENzmM7KCkRr/rE9/Qpg6aAZGJwFDMVNA/GpGFF93hXpG5KkN" crossorigin="anonymous"
-    ></script>
     
 </head>
 <body>
@@ -83,7 +80,12 @@
         </div>
         <div class="right">
             <h3>Contact Us</h3>
-            <form action="#" method="post" name="formValidation" id="formValidation">
+            <?php if (isset($_GET['sent'])): ?>
+                <p style="font-size:1.6rem; margin-bottom:1rem; color:<?= $_GET['sent'] === '1' ? 'green' : 'red' ?>;">
+                    <?= $_GET['sent'] === '1' ? 'Thank you! Your inquiry has been sent.' : 'Something went wrong, please try again.' ?>
+                </p>
+            <?php endif; ?>
+            <form action="inqury_form.php" method="post">
                 <input type="text" class="field" placeholder="enter your name" name="name" id="name" required>
                 <!-- <span id="nameerror" style="color: red">Name must only contain characters from the alphabet</span> -->
                 <input type="email" class="field" placeholder="enter your email" name="email" id="email" required>
@@ -95,7 +97,7 @@
                 <input type="text" class="field" placeholder="pleas you want to visit" name="location" id="location" required>
                 <!-- <span id="locerror" style="color: red">Please enter you want to visit place</span> -->
                 <textarea name="message" rows="4" cols="50" class="field" placeholder="Type something you want....." required></textarea>
-                <button class="submit btn" name="send_inquiry" value="submit">Send</button>
+                <button type="submit" class="submit btn" name="send_inquiry" value="submit">Send</button>
             </form>
         </div>
     </div>
@@ -166,10 +168,6 @@
 
 
 <!-- footer section end -->
-
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.5/jquery.validate.min.js"></script>
-    <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.5/jquery.validate.min.js"></script>
-    <script type="text/javascript" src=""></script>
     <script src="https://cdn.jsdelivr.net/npm/swiper@8/swiper-bundle.min.js"></script>
     <script src="js/script.js"></script>
 </body>

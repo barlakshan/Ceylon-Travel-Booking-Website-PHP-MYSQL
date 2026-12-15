@@ -1,62 +1,36 @@
 <?php
-   session_start();
-   require 'db_connection.php';
+require 'auth.php';
+require 'db_connection.php';
 
-   if(isset($_POST['update_booking'])){
+function booking_fields()
+{
+    $data = [];
+    foreach (['name', 'email', 'phone', 'address', 'location', 'guests', 'arrivals', 'leaving'] as $field) {
+        $data[] = trim($_POST[$field] ?? '');
+    }
+    return $data;
+}
 
-        $booking_id = mysqli_real_escape_string($con, $_POST['booking_id']);
-        $name = mysqli_real_escape_string($con, $_POST['name']);
-        $email = mysqli_real_escape_string($con, $_POST['email']);
-        $phone = mysqli_real_escape_string($con, $_POST['phone']);
-        $address = mysqli_real_escape_string($con, $_POST['address']);
-        $location = mysqli_real_escape_string($con, $_POST['location']); 
-        $guests = mysqli_real_escape_string($con, $_POST['guests']);
-        $arrivals = mysqli_real_escape_string($con, $_POST['arrivals']);
-        $leaving = mysqli_real_escape_string($con, $_POST['leaving']);
+if (isset($_POST['update_booking'])) {
+    $data = booking_fields();
+    $data[] = (int) ($_POST['booking_id'] ?? 0);
 
-        $query = "UPDATE SET book_form name='$name', email='$email', phone='$phone', address='$address, location='$location', guests='$guests', arrivals='$arrivals', leaving='$leaving' WHERE id='$booking_id'";
-        $query_run = mysqli_query($con, $query);
+    $stmt = mysqli_prepare($con, "UPDATE book_form SET name=?, email=?, phone=?, address=?, location=?, guests=?, arrivals=?, leaving=? WHERE id=?");
+    mysqli_stmt_bind_param($stmt, 'ssssssssi', ...$data);
 
-        if($query_run) {
-          $_SESSION['message'] = "Booking Update Successfully...!";
-          header('location:bookings.php');
-              exit(0);
-        } 
-        else{
-          $_SESSION['message'] = "Booking Not Update...!";
-          header('location:index.php');
-          exit(0);
-       }
-   }
+    $_SESSION['message'] = mysqli_stmt_execute($stmt) ? "Booking Updated Successfully...!" : "Booking Not Updated...!";
+    header('Location: admin/bookings.php');
+    exit;
+}
 
+if (isset($_POST['save_booking'])) {
+    $stmt = mysqli_prepare($con, "INSERT INTO book_form (name, email, phone, address, location, guests, arrivals, leaving) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
+    mysqli_stmt_bind_param($stmt, 'ssssssss', ...booking_fields());
 
+    $_SESSION['message'] = mysqli_stmt_execute($stmt) ? "Booking Created Successfully...!" : "Booking Not Created...!";
+    header('Location: add_booking.php');
+    exit;
+}
 
-
-   if(isset($_POST['save_booking'])){
-        $name = mysqli_real_escape_string($con, $_POST['name']);
-        $email = mysqli_real_escape_string($con, $_POST['email']);
-        $phone = mysqli_real_escape_string($con, $_POST['phone']);
-        $address = mysqli_real_escape_string($con, $_POST['address']);
-        $location = mysqli_real_escape_string($con, $_POST['location']); 
-        $guests = mysqli_real_escape_string($con, $_POST['guests']);
-        $arrivals = mysqli_real_escape_string($con, $_POST['arrivals']);
-        $leaving = mysqli_real_escape_string($con, $_POST['leaving']);
-
-      $query = " INSERT INTO book_form(name,email,phone,address,location,guests,arrivals,leaving) VALUES
-                ('$name','$email','$phone','$address','$location','$guests','$arrivals','$leaving') ";
-      
-      $query_run = mysqli_query($con, $query);
-      
-      if($query_run) {
-        $_SESSION['message'] = "Booking Created Successfully...!";
-        header('location:add_booking.php');
-            exit(0);
-      } 
-      else{
-        $_SESSION['message'] = "Booking Not Created...!";
-        header('location:index.php');
-        exit(0);
-     }
-   }
-
-?>
+header('Location: admin/bookings.php');
+exit;

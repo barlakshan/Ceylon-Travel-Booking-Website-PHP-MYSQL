@@ -10,7 +10,7 @@
 <body>
     <section class="create_book">
         <div class="create_row">
-            <img src="images/booking-succ.jpg" alt="">
+            <img src="images/booking-succ.png" alt="">
             <h3>You Successfully Created Your Booking...!</h3>
             <div class="btn_ok">
             <a href="index.php" class="btn">OK</a>

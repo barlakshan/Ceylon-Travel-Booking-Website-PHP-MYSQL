@@ -1,26 +1,19 @@
 <?php
+require 'db_connection.php';
 
-   $connection = mysqli_connect('localhost','root','','book_db');
+if (!isset($_POST['send_inquiry'])) {
+   header('Location: contact.php');
+   exit;
+}
 
-   if(isset($_POST['send_inquiry'])){
-      $name = $_POST['name'];
-      $email = $_POST['email'];
-      $phone = $_POST['phone'];
-      $address = $_POST['address'];
-      $location = $_POST['location'];
-      $message = $_POST['message'];
+$fields = ['name', 'email', 'phone', 'address', 'location', 'message'];
+$data = [];
+foreach ($fields as $field) {
+   $data[$field] = trim($_POST[$field] ?? '');
+}
 
-     
+$stmt = mysqli_prepare($con, "INSERT INTO inquiry_form (name, email, phone, address, location, message) VALUES (?, ?, ?, ?, ?, ?)");
+mysqli_stmt_bind_param($stmt, 'ssssss', ...array_values($data));
 
-      $request = " insert into inquiry_form(name, email, phone, address, location, message) values('$name','$email','$phone','$address','$location','$message') ";
-     
-      $result = mysqli_query($connection, $request);
-   
-
-      header('location:book.php'); 
-
-   }else{
-      echo 'something went wrong please try again!';
-   }
-
-?>
+header('Location: contact.php?sent=' . (mysqli_stmt_execute($stmt) ? '1' : '0'));
+exit;

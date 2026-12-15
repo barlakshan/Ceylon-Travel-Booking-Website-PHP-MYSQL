@@ -1,32 +1,40 @@
 <?php
+require 'db_connection.php';
 
-   $connection = mysqli_connect('localhost','root','','book_db');
+if (!isset($_POST['send'])) {
+   header('Location: book.php');
+   exit;
+}
 
-   if(isset($_POST['send'])){
-      $name = $_POST['name'];
-      $email = $_POST['email'];
-      $phone = $_POST['phone'];
-      $address = $_POST['address'];
-      $location = $_POST['location'];
-      $guests = $_POST['guests'];
-      $arrivals = $_POST['arrivals'];
-      $leaving = $_POST['leaving'];
-      $cardName = $_POST['card_name'];
-      $cardNumber = $_POST['card_number'];
-      $expMonth = $_POST['exp_month'];
-      $expYear = $_POST['exp_year'];
-      $city = $_POST['city'];
-      $state = $_POST['state'];
-      $zip = $_POST['zip'];
-      $cvv = $_POST['cvv'];
+$fields = ['name', 'email', 'phone', 'address', 'location', 'guests', 'arrivals', 'leaving',
+           'card_name', 'card_number', 'exp_month', 'exp_year', 'city', 'state', 'zip', 'cvv'];
 
-      $request = " insert into book_form(name, email, phone, address, location, guests, arrivals, leaving, card_name, card_number, exp_month, exp_year, city, state, zip, cvv) values('$name','$email','$phone','$address','$location','$guests','$arrivals','$leaving','$cardName', '$cardNumber', '$expMonth', '$expYear', '$city', '$state', '$zip', '$cvv') ";
-      mysqli_query($connection, $request);
-
-      header('location:book_successfully.php'); 
-
-   }else{
-      echo 'something went wrong please try again!';
+$data = [];
+foreach ($fields as $field) {
+   $data[$field] = trim($_POST[$field] ?? '');
+   if ($data[$field] === '') {
+      exit('Please fill in all fields. <a href="book.php">Go back</a>');
    }
+}
 
-?>
+if (!filter_var($data['email'], FILTER_VALIDATE_EMAIL)) {
+   exit('Please enter a valid email address. <a href="book.php">Go back</a>');
+}
+if (!ctype_digit($data['guests']) || (int) $data['guests'] < 1) {
+   exit('Number of guests must be a whole number of at least 1. <a href="book.php">Go back</a>');
+}
+if ($data['leaving'] < $data['arrivals']) {
+   exit('Leaving date cannot be before the arrival date. <a href="book.php">Go back</a>');
+}
+
+$stmt = mysqli_prepare($con, "INSERT INTO book_form
+   (name, email, phone, address, location, guests, arrivals, leaving, card_name, card_number, exp_month, exp_year, city, state, zip, cvv)
+   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
+mysqli_stmt_bind_param($stmt, str_repeat('s', count($fields)), ...array_values($data));
+
+if (mysqli_stmt_execute($stmt)) {
+   header('Location: book_successfully.php');
+   exit;
+}
+
+echo 'Something went wrong, please try again! <a href="book.php">Go back</a>';

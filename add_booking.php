@@ -1,5 +1,5 @@
 <?php
-    session_start();
+    require 'auth.php';
     require 'db_connection.php';
 ?>
 <!DOCTYPE html>
@@ -10,7 +10,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 
     <!-- Bootstrap CSS -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.3.1/dist/css/bootstrap.min.css" integrity="sha384-ggOyR0iXCbMQv3Xipma34MD+dH/1fQ784/j6cY/iJTQUOhcWr7x9JvoRxT2MZw1T" crossorigin="anonymous">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
 
     <title>Add New Booking</title>
   </head>
@@ -25,8 +25,8 @@
 <div class="col-md-12">
     <div class="card">
         <div class="card-header">
-            <h4>Add New Boocking
-                <a href="admin/bookings.php" class="btn btn-danger float-end"">BACK</a>
+            <h4>Add New Booking
+                <a href="admin/bookings.php" class="btn btn-danger float-end">BACK</a>
             </h4>
         </div>
         <div class="card-body">
@@ -58,7 +58,7 @@
 
                 <div class="mb-3">
                     <label>how many</label>
-                    <input type="number" name="guests" class="form-control">
+                    <input type="number" min="1" name="guests" class="form-control">
                 </div>
 
                 <div class="mb-3">
@@ -79,11 +79,9 @@
     </div>
 </div>
 </div>
-</div>
 
         </div>
-    </div>
   </section>
-  <script src="https://code.jquery.com/jquery-3.3.1.slim.min.js" integrity="sha384-q8i/X+965DzO0rT7abK41JStQIAqVgRVzpbzo5smXKp4YfRvH+8abtTE1Pi6jizo" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
   </body>
 </html>

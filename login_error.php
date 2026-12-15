@@ -11,7 +11,7 @@
     <section class="login-error">
         <div class="create_row">
             <img src="images/booking-error.png" alt="">
-            <h2>You Have Entered Incorrect Password or Username</h3>
+            <h2>You Have Entered Incorrect Password or Username</h2>
             <div class="btn_ok">
                 <a href="admin.php" class="btn">Try Again</a>
             </div>

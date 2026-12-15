@@ -89,8 +89,8 @@
             <div class="inputBox">
                 <span>where to :</span>
                 <!-- <input type="text" placeholder="pleas you want to visit" name="location" location> -->
-                <select name="location" id="location" location>
-                <option disabled="disabled" selected="disabled">--Select Tour Package--</option>
+                <select name="location" id="location" required>
+                <option value="" disabled selected>--Select Tour Package--</option>
                     <option value="adventure & tour Package">adventure & tour Package</option>
                     <option value="family & tour Package">family & tour Package</option>
                     <option value="Hot Air Balloon Ride">Hot Air Balloon Ride</option>
@@ -101,7 +101,8 @@
                     <option value="Ayurveda Wellness tour">Ayurveda Wellness tour</option>
                     <option value="Sri Lanka Cycling Tour">Sri Lanka Cycling Tour</option>
                     <option value="Tea trails tour">Tea trails tour</option>
-                    <option value="Whale Watching Day tour">Sri Lanka Dive & tour</option>
+                    <option value="Whale Watching Day tour">Whale Watching Day tour</option>
+                    <option value="Sri Lanka Dive & tour">Sri Lanka Dive & tour</option>
                 </select>
             </div>
             <div class="inputBox">
@@ -110,7 +111,7 @@
             </div>
             <div class="inputBox">
                 <span>how many :</span>
-                <input type="text" placeholder="number of guests" name="guests" required>
+                <input type="number" min="1" placeholder="number of guests" name="guests" required>
                 
             </div>
             <div class="inputBox">

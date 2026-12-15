@@ -1,29 +1,28 @@
-<?php 
+<?php
+session_start();
+require 'db_connection.php';
 
-$host="localhost";
-$user="root";
-$password="";
-$db="book_db";
-
-
-$conn = mysqli_connect($host,$user,$password,$db);
-if(isset($_POST['username'])){
-    
-    $uname=$_POST['username'];
-    $password=$_POST['password'];
-    
-    $sql="select * from login_form where user='$uname' AND password='$password' limit 1";
-    
-    $result=mysqli_query($conn,$sql);
-    
-    if(mysqli_num_rows($result)==1){
-        header('location:admin/index.php');
-        exit();
-    }
-    else{
-        header('location:login_error.php');
-        exit();
-    }
-        
+if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !isset($_POST['username'], $_POST['password'])) {
+    header('Location: admin.php');
+    exit;
 }
-?>
+
+$uname = trim($_POST['username']);
+$password = $_POST['password'];
+
+$stmt = mysqli_prepare($con, "SELECT user, password FROM login_form WHERE user = ? LIMIT 1");
+mysqli_stmt_bind_param($stmt, 's', $uname);
+mysqli_stmt_execute($stmt);
+$row = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
+
+// Accept password_hash() hashes; fall back to the existing plain-text passwords.
+$valid = $row && (password_verify($password, $row['password']) || hash_equals((string) $row['password'], $password));
+
+if ($valid) {
+    session_regenerate_id(true);
+    $_SESSION['admin'] = $row['user'];
+    header('Location: admin/index.php');
+} else {
+    header('Location: login_error.php');
+}
+exit;

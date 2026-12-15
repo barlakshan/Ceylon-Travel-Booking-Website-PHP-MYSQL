@@ -1,4 +1,5 @@
 <?php
+require '../auth.php';
 require '../db_connection.php';
 ?>
 
@@ -12,7 +13,7 @@ require '../db_connection.php';
     <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
 
-    <title>Edit Boocking</title>
+    <title>View Booking</title>
 </head>
 <body>
   
@@ -23,7 +24,7 @@ require '../db_connection.php';
             <div class="col-md-12">
                 <div class="card">
                     <div class="card-header">
-                        <h4>View Boocking Details
+                        <h4>View Booking Details
                             <a href="bookings.php" class="btn btn-danger float-end">BACK</a>
                         </h4>
                     </div>
@@ -32,81 +33,82 @@ require '../db_connection.php';
                       <?php
                         if(isset($_GET['id']))
                         {
-                            $booking_id = mysqli_real_escape_string($con, $_GET['id']);
-                            $query = "SELECT * FROM book_form WHERE id='$booking_id' ";
-                            $query_run = mysqli_query($con, $query);
+                            $booking_id = (int) $_GET['id'];
+                            $stmt = mysqli_prepare($con, "SELECT * FROM book_form WHERE id = ?");
+                            mysqli_stmt_bind_param($stmt, 'i', $booking_id);
+                            mysqli_stmt_execute($stmt);
+                            $booking = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
 
-                            if(mysqli_num_rows($query_run) > 0){
-                                $booking = mysqli_fetch_array($query_run);
+                            if($booking){
                                 ?>
-                                <form action="add_booking_form.php" method="POST">
+                                <div>
                
                                     <div class="mb-3">
                                         <label>Name</label>
                                         <p class="form-control">
-                                            <?= $booking['name'];?>
+                                            <?= e($booking['name']); ?>
                                         </p>
                                     </div>
 
                                     <div class="mb-3">
                                         <label>Email</label>
                                         <p class="form-control">
-                                            <?= $booking['email'];?>
+                                            <?= e($booking['email']); ?>
                                         </p>
                                     </div>
 
                                     <div class="mb-3">
                                         <label>Phone</label>
                                         <p class="form-control">
-                                            <?= $booking['phone'];?>
+                                            <?= e($booking['phone']); ?>
                                         </p>
                                     </div>
 
                                     <div class="mb-3">
                                         <label>Address</label>
                                         <p class="form-control">
-                                            <?= $booking['address'];?>
+                                            <?= e($booking['address']); ?>
                                         </p>
                                     </div>
 
                                     <div class="mb-3">
                                         <label>Where To</label>
                                         <p class="form-control">
-                                            <?= $booking['location'];?>
+                                            <?= e($booking['location']); ?>
                                         </p>
                                     </div>
 
                                     <div class="mb-3">
                                         <label>how many</label>
                                         <p class="form-control">
-                                            <?= $booking['guests'];?>
+                                            <?= e($booking['guests']); ?>
                                         </p>
                                     </div>
 
                                     <div class="mb-3">
                                         <label>Arrivals</label>
                                         <p class="form-control">
-                                            <?= $booking['arrivals'];?>
+                                            <?= e($booking['arrivals']); ?>
                                         </p>
                                     </div>
 
                                     <div class="mb-3">
                                         <label>Leaving</label>
                                         <p class="form-control">
-                                            <?= $booking['arrivals'];?>
+                                            <?= e($booking['leaving']); ?>
                                         </p>
                                     </div>
 
                                     <div class="mb-3">
-                                        <button type="submit" name="#" class="btn btn-success">Accept Booking</button>
+                                        <a href="../edit_booking.php?id=<?= $booking_id; ?>" class="btn btn-success">Edit Booking</a>
                                     </div>
 
-                                </form>
+                                </div>
 
                                 <?php
                             }
                             else{
-                                echo"fail";
+                                echo "<h5>No booking found with this ID.</h5>";
                             }
                         }
                                 ?>

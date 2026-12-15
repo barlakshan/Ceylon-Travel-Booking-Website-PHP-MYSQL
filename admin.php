@@ -16,10 +16,10 @@
             </div>
             <form action="login_form.php" method="post" style="margin-top: 4rem;">
                 <div class="form_input">
-                    <input type="text" name="username" placeholder="Enter your user name" />
+                    <input type="text" name="username" placeholder="Enter your user name" required />
                 </div>
                 <div class="form_input">
-                    <input type="password" name="password" placeholder="Enter your user name" />
+                    <input type="password" name="password" placeholder="Enter your password" required />
                 </div>
                 <input type="submit" name="submit" value="LOGIN" class="btn-login" style="margin: 12px;"/>
             </form>

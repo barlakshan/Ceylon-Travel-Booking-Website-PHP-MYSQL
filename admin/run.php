@@ -1,45 +1,28 @@
-<?php 
-session_start();
+<?php
+require '../auth.php';
 require '../db_connection.php';
 
-// if(isset($_POST['delete_inquiries']))
-// {
-//     $booking_id = mysqli_real_escape_string($con, $_POST['delete_inquiries']);
-
-//     $query = "DELETE FROM inquiry_form WHERE id='$booking_id' ";
-//     $query_run = mysqli_query($con, $query);
-
-//     if($query_run)
-//     {
-//         $_SESSION['message'] = "Inquiry Deleted Successfully...!";
-//         header('location:inquiries.php');
-//         exit(0);
-//     }
-//     else{
-//         $_SESSION['message'] = "Inquiry Not Deleted";
-//         header('location:inquiries.php');
-//         exit(0);
-//     }
-// };
-
-if(isset($_POST['delete_booking']))
+// Delete a row by id and redirect back with a flash message.
+function delete_row($con, $table, $id, $label, $redirect)
 {
-    $booking_id = mysqli_real_escape_string($con, $_POST['delete_booking']);
+    $stmt = mysqli_prepare($con, "DELETE FROM $table WHERE id = ?");
+    mysqli_stmt_bind_param($stmt, 'i', $id);
 
-    $query = "DELETE FROM book_form WHERE id='$booking_id' ";
-    $query_run = mysqli_query($con, $query);
+    $_SESSION['message'] = mysqli_stmt_execute($stmt)
+        ? "$label Deleted Successfully...!"
+        : "$label Not Deleted";
+    header('Location: ' . $redirect);
+    exit;
+}
 
-    if($query_run)
-    {
-        $_SESSION['message'] = "Booking Deleted Successfully...!";
-        header('location:bookings.php');
-        exit(0);
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (isset($_POST['delete_booking'])) {
+        delete_row($con, 'book_form', (int) $_POST['delete_booking'], 'Booking', 'bookings.php');
     }
-    else{
-        $_SESSION['message'] = "Booking Not Deleted";
-        header('location:bookings.php');
-        exit(0);
+    if (isset($_POST['delete_inquiries'])) {
+        delete_row($con, 'inquiry_form', (int) $_POST['delete_inquiries'], 'Inquiry', 'inquiries.php');
     }
 }
 
-?>
+header('Location: index.php');
+exit;
