@@ -3,113 +3,81 @@ $active = 'dashboard';
 $page_title = 'Dashboard';
 require 'header.php';
 
-$count = fn($table) => (int) mysqli_fetch_row(mysqli_query($con, "SELECT COUNT(*) FROM $table"))[0];
-?>
-        <!-- home comtent -->
-        <div class="home-content">
-            <div class="overview-boxes">
-                <div class="box">
-                    <div class="left-side">
-                        <div class="boxt_topic">Packages List</div>
-                        <div class="number">12</div>
-                        <div class="indicator">
-                        <i class='bx bxs-up-arrow-alt'></i>
-                        <span class="text">Up From Yesterday</span>
-                        </div>
-                    </div>
-                    <i class='bx bx-cart cart'></i>
-                </div>
-                <div class="box">
-                    <div class="left-side">
-                        <div class="boxt_topic">Bookings List</div>
-                        <div class="number"><?= $count('book_form') ?></div>
-                        <div class="indicator">
-                        <i class='bx bxs-up-arrow-alt'></i>
-                        <span class="text">Up From Yesterday</span>
-                        </div>
-                    </div>
-                    <i class='bx bx-cart-add cart two'></i>
-                </div>
-                <div class="box">
-                    <div class="left-side">
-                        <div class="boxt_topic">Inquiry</div>
-                        <div class="number"><?= $count('inquiry_form') ?></div>
-                        <div class="indicator">
-                        <i class='bx bxs-up-arrow-alt'></i>
-                        <span class="text">Up From Yesterday</span>
-                        </div>
-                    </div>
-                    <i class='bx bx-comment-add cart three'></i>
-                </div>
-            </div>
-        </div>
-        <div class="second-box">
-            <div class="recent-bookig box" style="
-                        margin:1rem;
-                        padding: 15px 15px;
-                        background: #fff;
-                        height: auto;
-                        border-radius: 6px;
-                    ">
-                    <p>Recent Bookings</p>
-            <table class="table table-bordered table-striped">
-                    <thead>
-                        <tr>
-                            <th>ID</th>
-                            <th>Name</th>
-                            <th>Email</th>
-                            <th>Phone</th>
-                            <!-- <th>Address</th> -->
-                            <th>Where To</th>
-                            <th>Guests</th>
-                            <th>Arrivals</th>
-                            <th>Leaving</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php 
-                            $query = "SELECT * FROM book_form ORDER BY id DESC LIMIT 4";
-                            $query_run = mysqli_query($con, $query);
+$count = fn($sql) => (int) mysqli_fetch_row(mysqli_query($con, $sql))[0];
 
-                            if(mysqli_num_rows($query_run) > 0)
-                            {
-                                foreach($query_run as $booking)
-                                {
-                                    ?>
-                                    <tr>
-                                        <td><?= e($booking['id']); ?></td>
-                                        <td><?= e($booking['name']); ?></td>
-                                        <td><?= e($booking['email']); ?></td>
-                                        <td><?= e($booking['phone']); ?></td>
-                                       
-                                        <td><?= e($booking['location']); ?></td>
-                                        <td><?= e($booking['guests']); ?></td>
-                                        <td><?= e($booking['arrivals']); ?></td>
-                                        <td><?= e($booking['leaving']); ?></td>
-                                
-                                    </tr>
-                                    <?php
-                                }
-                            }
-                            else
-                            {
-                                echo '<tr><td colspan="8">No Record Found</td></tr>';
-                            }
-                        ?>
-                        
-                    </tbody>
-                        </table>
-            </div>
-            <div class="admin-box">
-                <div class="admin_name">
-                    <p>Admin Details</p>
+$stats = [
+    ['Tour Packages', count(PACKAGES), 'bx-map-alt', 'blue', '../package.php', 'View on website'],
+    ['Total Bookings', $count('SELECT COUNT(*) FROM book_form'), 'bx-cart-add', 'green', 'bookings.php', 'View all bookings'],
+    ['Upcoming Trips', $count('SELECT COUNT(*) FROM book_form WHERE arrivals >= CURDATE()'), 'bx-calendar-check', 'purple', 'bookings.php', 'Arriving today or later'],
+    ['Inquiries', $count('SELECT COUNT(*) FROM inquiry_form'), 'bx-comment-detail', 'orange', 'inquiries.php', 'View all inquiries'],
+];
+
+$recent = mysqli_query($con, "SELECT id, name, email, location, guests, arrivals, leaving FROM book_form ORDER BY id DESC LIMIT 5");
+?>
+        <div class="overview-boxes">
+            <?php foreach ($stats as [$label, $number, $icon, $color, $href, $link_text]): ?>
+            <div class="box">
+                <div class="left-side">
+                    <div class="box_topic"><?= $label ?></div>
+                    <div class="number"><?= $number ?></div>
+                    <a href="<?= $href ?>" class="indicator"><?= $link_text ?> <i class='bx bx-right-arrow-alt'></i></a>
                 </div>
+                <i class='bx <?= $icon ?> cart <?= $color ?>'></i>
+            </div>
+            <?php endforeach; ?>
+        </div>
+
+        <div class="second-box">
+            <div class="panel recent-booking">
+                <div class="panel-title">
+                    <h2>Recent Bookings</h2>
+                    <a href="bookings.php" class="btn btn-sm btn-outline-success">See all</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Where To</th>
+                                <th>Guests</th>
+                                <th>Arrivals</th>
+                                <th>Leaving</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php if (mysqli_num_rows($recent) > 0): ?>
+                                <?php foreach ($recent as $booking): ?>
+                                <tr>
+                                    <td><?= e($booking['id']) ?></td>
+                                    <td>
+                                        <a href="view_booking.php?id=<?= e($booking['id']) ?>"><?= e($booking['name']) ?></a>
+                                        <div class="text-muted small"><?= e($booking['email']) ?></div>
+                                    </td>
+                                    <td><?= e($booking['location']) ?></td>
+                                    <td><?= e($booking['guests']) ?></td>
+                                    <td><?= e($booking['arrivals']) ?></td>
+                                    <td><?= e($booking['leaving']) ?></td>
+                                </tr>
+                                <?php endforeach; ?>
+                            <?php else: ?>
+                                <tr><td colspan="6" class="text-center text-muted py-4">No bookings yet</td></tr>
+                            <?php endif; ?>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="panel admin-box">
+                <div class="panel-title">
+                    <h2>Admin Details</h2>
+                </div>
+                <img src="img/profile-img.png" alt="Profile picture">
                 <ul>
-                    <li><img src="img/profile-img.png" alt=""></li>
-                    <li><span>Name:</span>Ravindu Lakshan</li>
-                    <li><span>Email:</span>ravindu.ba.lakshan@gmail.com</li>
-                    <li><span>Age:</span>24's Old</li>
-                    <li><span>Dastination:</span>Super Admin</li>
+                    <li><span>Name</span><?= e($admin_profile['name']) ?></li>
+                    <li><span>Username</span><?= e($admin_name) ?></li>
+                    <li><span>Email</span><?= e($admin_profile['email']) ?></li>
+                    <li><span>Role</span><?= e($admin_profile['role']) ?></li>
                 </ul>
             </div>
         </div>

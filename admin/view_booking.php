@@ -1,123 +1,52 @@
 <?php
-require '../auth.php';
-require '../db_connection.php';
+$active = 'bookings';
+$page_title = 'View Booking';
+require 'header.php';
+
+$booking_id = (int) ($_GET['id'] ?? 0);
+$stmt = mysqli_prepare($con, "SELECT * FROM book_form WHERE id = ?");
+mysqli_stmt_bind_param($stmt, 'i', $booking_id);
+mysqli_stmt_execute($stmt);
+$booking = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
+
+$details = [
+    'name'     => 'Name',
+    'email'    => 'Email',
+    'phone'    => 'Phone',
+    'address'  => 'Address',
+    'city'     => 'City',
+    'state'    => 'State',
+    'zip'      => 'Zip Code',
+    'location' => 'Where To',
+    'guests'   => 'Guests',
+    'arrivals' => 'Arrivals',
+    'leaving'  => 'Leaving',
+];
 ?>
-
-<!doctype html>
-<html lang="en">
-  <head>
-    <!-- Required meta tags -->
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-
-    <!-- Bootstrap CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
-
-    <title>View Booking</title>
-</head>
-<body>
-  
-    <div class="container mt-5">
-
-
-        <div class="row">
-            <div class="col-md-12">
-                <div class="card">
-                    <div class="card-header">
-                        <h4>View Booking Details
-                            <a href="bookings.php" class="btn btn-danger float-end">BACK</a>
-                        </h4>
-                    </div>
-                    <div class="card-body">
-
-                      <?php
-                        if(isset($_GET['id']))
-                        {
-                            $booking_id = (int) $_GET['id'];
-                            $stmt = mysqli_prepare($con, "SELECT * FROM book_form WHERE id = ?");
-                            mysqli_stmt_bind_param($stmt, 'i', $booking_id);
-                            mysqli_stmt_execute($stmt);
-                            $booking = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
-
-                            if($booking){
-                                ?>
-                                <div>
-               
-                                    <div class="mb-3">
-                                        <label>Name</label>
-                                        <p class="form-control">
-                                            <?= e($booking['name']); ?>
-                                        </p>
-                                    </div>
-
-                                    <div class="mb-3">
-                                        <label>Email</label>
-                                        <p class="form-control">
-                                            <?= e($booking['email']); ?>
-                                        </p>
-                                    </div>
-
-                                    <div class="mb-3">
-                                        <label>Phone</label>
-                                        <p class="form-control">
-                                            <?= e($booking['phone']); ?>
-                                        </p>
-                                    </div>
-
-                                    <div class="mb-3">
-                                        <label>Address</label>
-                                        <p class="form-control">
-                                            <?= e($booking['address']); ?>
-                                        </p>
-                                    </div>
-
-                                    <div class="mb-3">
-                                        <label>Where To</label>
-                                        <p class="form-control">
-                                            <?= e($booking['location']); ?>
-                                        </p>
-                                    </div>
-
-                                    <div class="mb-3">
-                                        <label>how many</label>
-                                        <p class="form-control">
-                                            <?= e($booking['guests']); ?>
-                                        </p>
-                                    </div>
-
-                                    <div class="mb-3">
-                                        <label>Arrivals</label>
-                                        <p class="form-control">
-                                            <?= e($booking['arrivals']); ?>
-                                        </p>
-                                    </div>
-
-                                    <div class="mb-3">
-                                        <label>Leaving</label>
-                                        <p class="form-control">
-                                            <?= e($booking['leaving']); ?>
-                                        </p>
-                                    </div>
-
-                                    <div class="mb-3">
-                                        <a href="../edit_booking.php?id=<?= $booking_id; ?>" class="btn btn-success">Edit Booking</a>
-                                    </div>
-
-                                </div>
-
-                                <?php
-                            }
-                            else{
-                                echo "<h5>No booking found with this ID.</h5>";
-                            }
-                        }
-                                ?>
-                    </div>
+        <div class="page-body">
+            <div class="panel">
+                <div class="panel-title">
+                    <h2>Booking <?= $booking ? '#' . $booking_id : '' ?></h2>
+                    <a href="bookings.php" class="btn btn-outline-secondary"><i class='bx bx-arrow-back'></i> Back</a>
                 </div>
+
+                <?php if ($booking): ?>
+                    <dl class="row booking-details mb-0">
+                        <?php foreach ($details as $key => $label): ?>
+                            <dt class="col-sm-3"><?= $label ?></dt>
+                            <dd class="col-sm-9"><?= ($booking[$key] ?? '') !== '' ? e($booking[$key]) : '<span class="text-muted">-</span>' ?></dd>
+                        <?php endforeach; ?>
+                    </dl>
+                    <div class="mt-4">
+                        <a href="edit_booking.php?id=<?= $booking_id ?>" class="btn btn-success">Edit Booking</a>
+                        <form action="run.php" method="POST" class="d-inline">
+                            <button type="submit" name="delete_booking" value="<?= $booking_id ?>" onclick="return confirm('Delete this booking?');" class="btn btn-outline-danger">Delete</button>
+                        </form>
+                    </div>
+                <?php else: ?>
+                    <p class="text-muted mb-0">No booking found with this ID.</p>
+                <?php endif; ?>
             </div>
         </div>
-    </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
-</body>
-</html>
+<?php require 'footer.php'; ?>
